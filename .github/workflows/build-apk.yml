@@ -1,0 +1,38 @@
+
+name: Build Tactical Ultra APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Extract project
+        run: |
+          ARCHIVE=$(find . -maxdepth 1 -iname '*.zip' | head -n 1)
+          unzip -q "$ARCHIVE" -d extracted
+          cd extracted/Tactical_Ultra_WFF
+          gradle :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tactical-Ultra-APK
+          path: extracted/Tactical_Ultra_WFF/app/build/outputs/apk/debug/*.apk
